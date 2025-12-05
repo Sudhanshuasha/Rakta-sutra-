@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blood Connect Web</title>
+
+    <!-- Responsive design ke liye -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font (Poppins) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase CDN (compat version for simple HTML usage) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+</head>
+
+
+<body>
+<header class="app-header">
+    <div class="app-title" data-i18n="app_name">Blood Connect</div>
+
+    <div class="lang-select">
+        <label data-i18n="language_label">Language:</label>
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="gu">ગુજરાતી</option>
+        </select>
+    </div>
+</header>
+
+<main class="app-main">
+
+    <!-- AUTH SECTION -->
+    <section id="authSection" class="card">
+        <div class="tabs">
+            <button id="tabLogin" class="tab active" data-i18n="login">Login</button>
+            <button id="tabRegister" class="tab" data-i18n="register">Register</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginForm" class="form-section">
+            <div class="form-group">
+                <label data-i18n="username">Username</label>
+                <input type="text" id="loginUsername">
+            </div>
+
+            <div class="form-group">
+                <label data-i18n="password">Password</label>
+                <input type="password" id="loginPassword">
+            </div>
+
+            <button id="btnLogin" class="btn primary" data-i18n="login">Login</button>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerForm" class="form-section hidden">
+            <div class="form-group">
+                <label data-i18n="username">Username</label>
+                <input type="text" id="regUsername">
+            </div>
+            <div class="form-group">
+                <label data-i18n="password">Password (min 8 chars)</label>
+                <input type="password" id="regPassword">
+            </div>
+            <div class="form-group">
+                <label data-i18n="confirm_password">Confirm Password</label>
+                <input type="password" id="regConfirmPassword">
+            </div>
+            <div class="form-group">
+                <label data-i18n="name">Full Name</label>
+                <input type="text" id="regName">
+            </div>
+            <div class="form-group">
+                <label data-i18n="address">Address</label>
+                <input type="text" id="regAddress">
+            </div>
+            <div class="form-group">
+                <label data-i18n="blood_group">Blood Group</label>
+                <input type="text" id="regBloodGroup" placeholder="A+, O-, B+ ...">
+            </div>
+            <div class="form-group">
+                <label data-i18n="contact">Contact Number</label>
+                <input type="text" id="regContact">
+            </div>
+            <div class="form-group">
+                <label data-i18n="age">Age</label>
+                <input type="number" id="regAge">
+            </div>
+            <div class="form-group">
+                <label data-i18n="role_label">Role</label>
+                <select id="regRole">
+                    <option value="DONOR" data-i18n="role_donor">Donor</option>
+                    <option value="PATIENT" data-i18n="role_patient">Patient</option>
+                </select>
+            </div>
+
+            <button id="btnRegister" class="btn primary" data-i18n="register">Register</button>
+        </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboardSection" class="card hidden">
+        <div class="dashboard-header">
+            <h2 id="dashboardTitle">Dashboard</h2>
+            <div class="dashboard-right">
+                <span id="roleBadge" class="badge badge-role">ROLE</span>
+                <button id="btnLogout" class="btn outline" data-i18n="logout">Logout</button>
+            </div>
+        </div>
+
+        <div id="userInfo" class="info-box"></div>
+
+        <div class="dashboard-buttons">
+            <button id="btnGoPatientSection" class="btn primary dash-btn">Patient Panel</button>
+            <button id="btnGoDonorSection" class="btn accent dash-btn">Donor Panel</button>
+            <button id="btnGoTools" class="btn dark dash-btn">Tools & Compatibility</button>
+            <button id="btnGoBloodBanks" class="btn primary dash-btn">Blood Banks</button>
+            <button id="btnGoBloodCamps" class="btn accent dash-btn">Blood Camps</button>
+            <button id="btnGoAdminPanel" class="btn dark dash-btn hidden">Admin Panel</button>
+            <button id="btnGoAnalytics" class="btn outline dash-btn hidden">Analytics</button>
+        </div>
+    </section>
+
+    <!-- PATIENT SECTION -->
+    <section id="patientSection" class="card hidden">
+        <div class="section-header">
+            <h3>Patient Panel</h3>
+            <button class="btn small" id="btnBackFromPatient">Back</button>
+        </div>
+
+        <h4>New Blood Request</h4>
+        <div class="form-inline">
+            <input type="text" id="reqBloodGroup" placeholder="Blood Group">
+            <input type="text" id="reqAddress" placeholder="Address">
+            <input type="text" id="reqContact" placeholder="Contact">
+        </div>
+        <div class="form-inline">
+            <label><input type="checkbox" id="chkIsUrgent"> Mark as Emergency (SOS)</label>
+            <button id="btnCreateRequest" class="btn primary">Submit Request</button>
+        </div>
+
+        <h4>My Requests (Tap completed request to rate donor)</h4>
+        <ul id="myRequestsList" class="list"></ul>
+    </section>
+
+    <!-- DONOR SECTION -->
+    <section id="donorSection" class="card hidden">
+        <div class="section-header">
+            <h3>Donor Panel</h3>
+            <button class="btn small" id="btnBackFromDonor">Back</button>
+        </div>
+
+        <h4>Open Requests</h4>
+        <ul id="openRequestsList" class="list"></ul>
+        <p class="hint">Tap a request to mark as completed.</p>
+
+        <h4>Donation History</h4>
+        <ul id="donorHistoryList" class="list"></ul>
+
+        <h4>Nearby Donors</h4>
+        <div class="form-inline">
+            <input type="text" id="nearbyAreaInput" placeholder="Your area / city">
+            <button id="btnLoadNearbyDonors" class="btn accent">Load</button>
+        </div>
+        <ul id="nearbyDonorsList" class="list"></ul>
+
+        <h4>Donors not donated in last month</h4>
+        <button id="btnLoadIdleDonors" class="btn dark">Load</button>
+        <ul id="idleDonorsList" class="list"></ul>
+    </section>
+
+    <!-- TOOLS / COMPATIBILITY SECTION -->
+    <section id="toolsSection" class="card hidden">
+        <div class="section-header">
+            <h3>Tools & Compatibility</h3>
+            <button class="btn small" id="btnBackFromTools">Back</button>
+        </div>
+
+        <h4>Blood Compatibility Checker</h4>
+        <div class="form-inline">
+            <select id="compatPatientBg">
+                <option value="">Select patient blood group</option>
+                <option value="O-">O-</option>
+                <option value="O+">O+</option>
+                <option value="A-">A-</option>
+                <option value="A+">A+</option>
+                <option value="B-">B-</option>
+                <option value="B+">B+</option>
+                <option value="AB-">AB-</option>
+                <option value="AB+">AB+</option>
+            </select>
+            <button id="btnCheckCompatibility" class="btn primary">Check</button>
+        </div>
+        <div id="compatResult" class="info-box"></div>
+    </section>
+
+    <!-- BLOOD BANK SECTION -->
+    <section id="bloodBankSection" class="card hidden">
+        <div class="section-header">
+            <h3>Blood Banks</h3>
+            <button class="btn small" id="btnBackFromBloodBanks">Back</button>
+        </div>
+
+        <ul id="bloodBankList" class="list"></ul>
+        <p class="hint">Data loaded from Firestore collection "bloodBanks".</p>
+    </section>
+
+    <!-- BLOOD CAMPS SECTION -->
+    <section id="bloodCampSection" class="card hidden">
+        <div class="section-header">
+            <h3>Blood Camps</h3>
+            <button class="btn small" id="btnBackFromBloodCamps">Back</button>
+        </div>
+
+        <ul id="bloodCampList" class="list"></ul>
+        <p class="hint">Camps are managed by admin from Firestore collection "bloodCamps".</p>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="adminSection" class="card hidden">
+        <div class="section-header">
+            <h3>Admin Panel</h3>
+            <button class="btn small" id="btnBackFromAdmin">Back</button>
+        </div>
+
+        <h4>Manage Users</h4>
+        <button id="btnAdminLoadUsers" class="btn primary">Load Users</button>
+        <ul id="adminUsersList" class="list"></ul>
+        <p class="hint">Admin can verify donors/patients and block suspicious users.</p>
+
+        <h4>Manage Blood Banks</h4>
+        <div class="form-inline">
+            <input type="text" id="adminBankName" placeholder="Blood Bank Name">
+            <input type="text" id="adminBankAddress" placeholder="Address">
+            <input type="text" id="adminBankContact" placeholder="Contact">
+            <button id="btnAdminAddBank" class="btn accent">Add Bank</button>
+        </div>
+
+        <h4>Manage Blood Camps</h4>
+        <div class="form-inline form-multi">
+            <input type="text" id="adminCampName" placeholder="Camp Name">
+            <input type="text" id="adminCampLocation" placeholder="Location">
+            <input type="date" id="adminCampDate">
+            <input type="time" id="adminCampTime">
+        </div>
+        <div class="form-inline">
+            <input type="text" id="adminCampDescription" placeholder="Description">
+            <button id="btnAdminAddCamp" class="btn accent">Add Camp</button>
+        </div>
+        <ul id="adminCampsList" class="list"></ul>
+    </section>
+
+    <!-- ANALYTICS SECTION -->
+    <section id="analyticsSection" class="card hidden">
+        <div class="section-header">
+            <h3>Analytics & Reports</h3>
+            <button class="btn small" id="btnBackFromAnalytics">Back</button>
+        </div>
+
+        <button id="btnLoadAnalytics" class="btn primary">Refresh Analytics</button>
+        <div id="analyticsContent" class="info-box"></div>
+    </section>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>
